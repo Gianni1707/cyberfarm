@@ -136,15 +136,19 @@ public abstract class NetworkPipeBlock extends BaseEntityBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
             Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        // Any change next to a pipe may change which blocks the network reaches.
-        ConduitNetwork.invalidate();
         if (!(level instanceof Level realLevel)) {
             return state;
         }
         BlockState updated = state.setValue(CONNECTIONS.get(direction), connectsTo(realLevel, pos, direction));
         updated = updated.setValue(SLEEVED, sleeved(updated, level, pos));
         // Pulling stops when the block is gone
-        return isMachineSide(updated, level, pos, direction) ? updated : updated.setValue(EXTRACT.get(direction), false);
+        updated = isMachineSide(updated, level, pos, direction) ? updated : updated.setValue(EXTRACT.get(direction), false);
+        // Only a change of arms changes what the network reaches (pipes placed or broken invalidate on their own);
+        // a lit machine or a growing crop next to a pipe must not make every network be walked again
+        if (updated != state) {
+            ConduitNetwork.invalidate();
+        }
+        return updated;
     }
 
     /** Whether {@code side} leads to a machine or tank (not another pipe), so it can be set to pull. */

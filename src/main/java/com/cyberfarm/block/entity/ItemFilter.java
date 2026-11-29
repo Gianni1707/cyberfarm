@@ -85,6 +85,10 @@ public class ItemFilter {
     }
 
     public boolean test(ItemStack stack) {
+        // An empty filter passes everything in either mode: an empty whitelist would make the Quarry throw away every drop
+        if (tag == null && items.isEmpty()) {
+            return true;
+        }
         boolean match = tag != null && stack.is(tag);
         for (int i = 0; i < SLOTS && !match; i++) {
             ItemStack sample = items.getItem(i);
