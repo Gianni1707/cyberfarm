@@ -45,3 +45,4 @@ graphify-out/
 /CLAUDE.md
 /.claude/
 /DESIGN.md
+__pycache__/
